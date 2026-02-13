@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CompanionBot</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Segoe UI', sans-serif;
+        background: #f4f7fb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    /* Main Card */
+    .chat-card {
+        width: 95%;
+        max-width: 750px;
+        height: 92vh;
+        background: white;
+        border-radius: 25px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    /* Header */
+    .chat-header {
+        padding: 18px 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #eee;
+        background: #ffffff;
+    }
+
+    .chat-header h2 {
+        margin: 0;
+        color: #5b8def; /* soft blue */
+        font-weight: 600;
+    }
+
+    .chat-header button {
+        border: none;
+        background: #8fd3f4;
+        color: #fff;
+        padding: 8px 18px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    /* Chat Area */
+    #chat {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background: #f9fbff;
+    }
+
+    /* Messages */
+    .user, .ai {
+        display: flex;
+        margin: 10px 0;
+    }
+
+    .user { justify-content: flex-end; }
+    .ai { justify-content: flex-start; }
+
+    .bubble {
+        padding: 12px 18px;
+        border-radius: 20px;
+        max-width: 70%;
+        font-size: 15px;
+        line-height: 1.5;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+
+    .user .bubble {
+        background: #5b8def; /* friendly blue */
+        color: white;
+        border-bottom-right-radius: 5px;
+    }
+
+    .ai .bubble {
+        background: #eaf3ff;
+        color: #333;
+        border: 1px solid #dde7ff;
+        border-bottom-left-radius: 5px;
+    }
+
+    /* Input Area */
+    .input-area {
+        display: flex;
+        padding: 15px;
+        border-top: 1px solid #eee;
+        background: white;
+    }
+
+    #input {
+        flex: 1;
+        padding: 12px 15px;
+        border-radius: 20px;
+        border: 1px solid #dcdcdc;
+        outline: none;
+        font-size: 15px;
+    }
+
+    #send {
+        margin-left: 10px;
+        padding: 12px 22px;
+        border-radius: 20px;
+        border: none;
+        background: #8fd3f4; /* soft mint-blue */
+        color: white;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+</style>
+</head>
+<body>
+
+<div class="chat-card">
+
+    <div class="chat-header">
+        <h2>CompanionBot</h2>
+        <a href="/logout"><button>Logout</button></a>
+    </div>
+
+    <div id="chat"></div>
+
+    <div class="input-area">
+        <input type="text" id="input" placeholder="Type your message here..." />
+        <button id="send">Send</button>
+    </div>
+
+</div>
+
+<script>
+const chatDiv = document.getElementById("chat");
+const input = document.getElementById("input");
+const sendBtn = document.getElementById("send");
+
+function addMessage(message, sender) {
+    const div = document.createElement("div");
+    div.className = sender;
+    div.innerHTML = `<div class="bubble">${message}</div>`;
+    chatDiv.appendChild(div);
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+}
+
+sendBtn.addEventListener("click", async () => {
+    const message = input.value.trim();
+    if (!message) return;
+    addMessage(message, "user");
+    input.value = "";
+
+    try {
+        const res = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message })
+        });
+        const data = await res.json();
+        addMessage(data.reply, "ai");
+    } catch (e) {
+        addMessage("Error contacting server.", "ai");
+    }
+});
+
+input.addEventListener("keypress", e => {
+    if (e.key === "Enter") sendBtn.click();
+});
+</script>
+
+</body>
+</html>
